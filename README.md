@@ -152,7 +152,7 @@ Testing: the XTS implementation is checked against the `cryptography` library's 
 - Clone first. Never run `chkdsk /f` on a drive that has only been partly decrypted.
 - On new Windows 11 installs, check `manage-bde -status`. Turn off Device Encryption for data drives, or back up each volume's recovery key before anything can interrupt the encryption.
 
-If you're interested, I've included a more detailed **Forensic Analysis** (see `bitlocker-fve-eow-forensic-analysis-v3.md`).
+If you're interested, I've included a more detailed **Forensic Analysis** here [bitlocker-fve-eow-forensic-analysis-v3.md](https://github.com/DNA64/bde-rescue/blob/main/bitlocker-fve-eow-forensic-analysis-v3.md).
 
 ## License
 
