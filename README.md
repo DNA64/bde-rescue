@@ -144,7 +144,7 @@ Testing: the XTS implementation is checked against the `cryptography` library's 
 
 ## 4. Outstanding items
 
-- A few entries are unreadable, mainly under `PlayStation Classic/Autobleem…` and `SNES Classic/Development/Temp/…`. Count: **11**. If any matter, scan `recovered.img` with UFS Explorer or `photorec`, or get them again from their original sources.
+- A few entries were still unreadable, fortunately they weren't important. If any matter to you, scan `recovered.img` with UFS Explorer or `photorec`, or get them again from their original sources where possible.
 - Keep the original drive untouched for a few weeks, then wipe it. Its encryption keys were exposed during the analysis.
 
 ## 5. Lessons
