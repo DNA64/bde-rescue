@@ -30,21 +30,21 @@ That last symptom is the key one. Part of the drive is encrypted and part never 
 
 ## Usage
 
-Find the BitLocker partition with `lsblk -f` (FSTYPE `BitLocker`). Below it's `/dev/sdX2`.
+Find the BitLocker partition with `lsblk -f` (FSTYPE `BitLocker`). Below it's `/dev/sda2`, make sure to update this to match your own. Also regarding `/media/username/target/`, make sure to update this to match your own as well. For example mine was `/media/zorin/bdetarget/`, where zorin was my account username and my drive was named bdetarget.
 
 ```bash
 # 1. What is on the volume? (protectors, cipher, metadata locations)
-sudo python3 -I bde-rescue.py info /dev/sdX2
+sudo python3 -I bde-rescue.py info /dev/sda2
 
 # 2. Check the key works and see how much is encrypted (reads only)
-sudo python3 -I bde-rescue.py probe /dev/sdX2
+sudo python3 -I bde-rescue.py probe /dev/sda2
 
 # 3. Rebuild the volume into an image on another drive
-sudo python3 -I bde-rescue.py recover /dev/sdX2 --out /media/you/BigDrive/recovered.img
+sudo python3 -I bde-rescue.py recover /dev/sda2 --out /media/username/target/recovered.img
 
 # 4. Mount it read-only and copy your files off
 sudo mkdir -p /mnt/rescued
-sudo mount -o ro,loop /media/you/BigDrive/recovered.img /mnt/rescued
+sudo mount -o ro,loop /media/username/target/recovered.img /mnt/rescued
 ```
 
 If the run is interrupted, repeat step 3 with `--resume` added.
