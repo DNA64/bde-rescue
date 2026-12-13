@@ -18,7 +18,7 @@ That last symptom is the key one. Part of the drive is encrypted and part never 
 
 ## Requirements
 
-- Linux or macOS, Python 3.8+
+- Linux ([WSL on Windows works](https://learn.microsoft.com/en-us/windows/wsl/install)), or macOS, Python 3.8+
 - `numpy` and `cryptography`. On Debian, Ubuntu, Zorin or Mint: `sudo apt install python3-numpy python3-cryptography`
 - A destination with free space **at least the size of the partition**. The output is a full-size image.
 
