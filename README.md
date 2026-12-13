@@ -78,6 +78,10 @@ Wrong passwords are detected by BitLocker's own authentication check (AES-CCM), 
 5. **Boot sector:** BitLocker moves the original NTFS boot sectors elsewhere on the volume. They're copied back to sector 0 after the `NTFS` signature is checked.
 6. **Log:** `recovered.img.map.txt` records which byte ranges were taken raw (`R`) and which decrypted (`D`).
 
+## Forensic Analasys
+
+- If you're interested, I've included a more detailed **Forensic Analysis** here [bitlocker-fve-eow-forensic-analysis-v3.md](https://github.com/DNA64/bde-rescue/blob/main/bitlocker-fve-eow-forensic-analysis-v3.md).
+
 ## Limitations
 
 - **Supported ciphers:** XTS-AES-128 and XTS-AES-256, which Windows 10 1511 and later use. Old AES-CBC and diffuser volumes aren't supported.
