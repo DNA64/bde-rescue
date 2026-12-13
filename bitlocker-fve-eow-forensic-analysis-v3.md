@@ -140,12 +140,12 @@ The full merge of 4 TB took **about 20 hours**, against an estimate of 5–8 hou
 | Image mounts read-only | Yes |
 | NTFS allocated space (`df`) | **185 GB** |
 | Size of reachable files (`du`) | **184 GB** |
-| Unreadable entries | A small number (`Input/output error`), concentrated in `PlayStation Classic/Autobleem 1.0.0/retroarch/apps/sdlpop/data/VPALACE/res2xx.png` and `SNES Classic/Development/Temp/Theme Packing/…`. Exact count: `grep -c error ~/failed.txt` → **11** |
+| Unreadable entries | A small number (`Input/output error`), concentrated in `PlayStation Classic/Autobleem 1.0.0/retroarch/apps/sdlpop/data/VPALACE/res2xx.png` and `SNES Classic/Development/Temp/Theme Packing/…`. Exact count: `grep -c error ~/failed.txt` → **[fill in]** |
 | Source clone modified during recovery | No (read-only device-mapper targets only) |
 
 **Interpretation:**
 
-- The `df` and `du` figures agree to within 1 GB. If many MFT records had been lost, `df` (from `$Bitmap`) would greatly exceed `du`. So the directory tree is essentially complete, and the volume actually held about **185 GB** of data. The 4TB image size is simply the partition size.
+- The `df` and `du` figures agree to within 1 GB. If many MFT records had been lost, `df` (from `$Bitmap`) would greatly exceed `du`. So the directory tree is essentially complete, and the volume actually held about **185 GB** of data. The 4 TB image size is simply the partition size.
 - This also fits the probe, which found most sampled blocks empty or plaintext.
 - Any larger figure seen during earlier attempts (such as the "~3.6 TB" in v2) came from mis-decrypted metadata, not real data.
 - The few unreadable entries are most likely MFT or index records in a block near a region boundary that was misclassified, or that held already-random data. They can be scanned for with UFS Explorer or `photorec` run on `recovered.img`, or obtained again from their original sources. Autobleem, for example, is publicly distributed.
@@ -179,6 +179,8 @@ The full merge of 4 TB took **about 20 hours**, against an estimate of 5–8 hou
 ### 5.3 Follow-up tool
 
 The method has since been turned into a standalone open-source tool, **bde-rescue** (`bde-rescue.py`). It reads the metadata and unwraps the key itself (clear key, recovery password, password, .BEK or raw FVEK), so it needs no existing dm-crypt mapping. It also decrypts with its own vectorised XTS-AES, so it needs no `dmsetup`. Usage: `info`, `probe`, `recover`. See its README.
+
+**Validation on the original drive:** bde-rescue was later run directly on the original, still-locked drive, with no existing mapping or previously extracted key. It unwrapped the clear key itself, decrypted 0.1 GB, kept 4,000.6 GB raw and resolved 1,280,910 ambiguous blocks. The image mounted with **185 GB used**, the same as the first recovery, and compressed files, videos and images opened correctly.
 
 ### 5.4 Remaining actions
 

@@ -85,7 +85,7 @@ Wrong passwords are detected by BitLocker's own authentication check (AES-CCM), 
 - **Already-random content:** a block whose real content looks random (an encrypted archive, some compressed data) can't be classified on its own. It follows its neighbour. This is only wrong right at the edge of an encrypted region, and usually affects a handful of files at most. Those files show up as unreadable or corrupt. Try `photorec` or a commercial scanner on the image.
 - **No EOW bitmap parsing:** the tool doesn't read the EOW bitmap. It classifies by content instead, which is what makes it work on damaged or unsupported EOW metadata.
 - **Sector size:** tested with 512-byte sector numbering. Native 4K-sector drives are untested.
-- **Speed:** roughly disk speed in plaintext areas, and slower where decryption is needed. A 4TB drive can take most of a day, in my case it took roughly 20 hours.
+- **Speed:** roughly disk speed in plaintext areas, and slower where decryption is needed. A 4 TB drive can take most of a day.
 
 ## Checking the result
 
@@ -109,50 +109,13 @@ On a new Windows 11 install, run `manage-bde -status` before using existing data
 
 ## Background
 
-This tool is the result of a real recovery of a 4TB volume left in this state. That recovery got back 184 GB of 185 GB of files after `dislocker`, `cryptsetup`, `repair-bde`, UFS Explorer and manual `dm-crypt` mappings had all failed.
+The tool comes out of a real recovery of a 4 TB volume left in this state. That recovery got back 184 GB of 185 GB of files after `dislocker`, `cryptsetup`, `repair-bde`, UFS Explorer and manual `dm-crypt` mappings had all failed. The full write-up is in `bitlocker-fve-eow-forensic-analysis-v3.md`.
 
-Testing: the XTS implementation is checked against the `cryptography` library's reference XTS. The full pipeline (clear key, recovery password, damaged sector 0, resume) is tested on synthetic volumes. The approach itself was proven on the real incident as discussed below.
+Testing:
 
-# Incident Summary: Interrupted Windows 11 BitLocker Encryption on a 4 TB Data Drive
-
-**Date:** December 8, 2026
-**Status:** **Recovered.** About 185 GB of data was restored to a readable NTFS drive. A small number of entries are unreadable.
-
----
-
-## 1. What happened
-
-- After a motherboard replacement, when the existing Windows 11 installation was booted on the new hardware, **Automatic Device Encryption** started BitLocker on an existing 4TB data drive that had never been encrypted.
-- It used **Encrypt-On-Write (EOW)** mode with **XTS-AES-128**. During this phase the key is protected only by a **Clear Key**, an unprotected key stored on the disk. No recovery password exists yet.
-- The process was interrupted. The drive was left with encrypted and unencrypted areas mixed together, and the original NTFS boot sectors had been moved to sector `6,672,256`.
-
-## 2. Why the usual fixes failed
-
-- **Recovery key:** the volume never received a recovery-password protector. The 48-digit key in my Microsoft account belonged to different volumes, so it could not unlock this one.
-- **Windows / `repair-bde`:** could not resume, reverse or authenticate the half-converted volume.
-- **dislocker 0.7.2:** aborted with `EOW volume GUID not supported`. **cryptsetup** refuses to activate EOW volumes.
-- **UFS Explorer Professional Recovery:** did not recognize the volume as BitLocker. It only offered generic decryption with a manually entered key.
-- **Earlier manual decryption attempts:** decrypted the whole volume or assumed fixed regions, which scrambled the never-encrypted data. The manual mapping also used the wrong XTS tweak (IV) offset, which scrambled the encrypted data as well.
-
-## 3. What worked
-
-1. **Worked only on a sector clone.** The original drive was never touched.
-2. **Used the decryption key** that an earlier attempt had already extracted from the Clear Key, and confirmed that the correct IV convention is the absolute sector number on the volume.
-3. **Ran a custom read-only merge script** (`bl_merge.py`, since developed into the standalone tool **bde-rescue** which will be made available here shortly). For each 64 KiB block it compared the raw data with the decrypted data and kept whichever looked like real data instead of random noise. It refined boundaries to 4 KiB and restored the relocated boot sector. The output was a clean NTFS image on a separate 5 TB drive. The run took about 20 hours.
-4. **Mounted the image read-only.** NTFS reports 185 GB used, and `du` finds 184 GB of files. Those figures agree, so the directory tree is essentially intact.
-5. **Copied the files** to the reformatted clone with `rsync`, logging any failures to `failed.txt`.
-
-## 4. Outstanding items
-
-- A few entries were still unreadable, fortunately they weren't important. If any matter to you, scan `recovered.img` with UFS Explorer or `photorec`, or get them again from their original sources where possible.
-- Keep the original drive untouched for a few weeks, then wipe it. Its encryption keys were exposed during the analysis.
-
-## 5. Lessons
-
-- Clone first. Never run `chkdsk /f` on a drive that has only been partly decrypted.
-- On new Windows 11 installs, check `manage-bde -status`. Turn off Device Encryption for data drives, or back up each volume's recovery key before anything can interrupt the encryption.
-
-If you're interested, I've included a more detailed **Forensic Analysis** here [bitlocker-fve-eow-forensic-analysis-v3.md](https://github.com/DNA64/bde-rescue/blob/main/bitlocker-fve-eow-forensic-analysis-v3.md).
+- **Real drive:** bde-rescue was run directly on the original, still-locked 4 TB Windows 11 EOW volume (December 2026). It found the clear key on its own, decrypted 0.1 GB, kept 4,000.6 GB raw and resolved 1,280,910 ambiguous blocks. The resulting image mounted with 185 GB used, matching the first recovery, and compressed files, videos and images opened correctly.
+- **Reference check:** the XTS implementation matches the `cryptography` library's reference XTS.
+- **Synthetic volumes:** the full pipeline is also tested on simulated volumes (clear key, recovery password, damaged sector 0, resume). The recovery-password, password and .BEK paths have only been tested this way so far.
 
 ## License
 
@@ -162,4 +125,4 @@ bde-rescue is free software, released under the **GNU General Public License v3.
 
 ## Disclaimer
 
-Provided as is, with no warranty (see sections 15 and 16 of the license). Always work on a clone. Use it only on drives you own or are authorised to recover. Please report any issues here. Pull requests are welcome.
+Provided as is, with no warranty (see sections 15 and 16 of the license). Always work on a clone. Use it only on drives you own or are authorised to recover.
