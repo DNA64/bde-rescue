@@ -83,6 +83,10 @@ Wrong passwords are detected by BitLocker's own authentication check (AES-CCM), 
 
 - If you're interested, I've included a more detailed **Forensic Analysis** here [bitlocker-fve-eow-forensic-analysis-v3.md](https://github.com/DNA64/bde-rescue/blob/main/bitlocker-fve-eow-forensic-analysis-v3.md).
 
+## The Back Story
+
+- The story told in plain English is posted to my blog for those interested. [New Motherboard, New CPU, Five Days of BitLocker Hell](https://dna64.net/blog/2026/12/bitlocker-motherboard-upgrade-nightmare/)
+
 ## Limitations
 
 - **Supported ciphers:** XTS-AES-128 and XTS-AES-256, which Windows 10 1511 and later use. Old AES-CBC and diffuser volumes aren't supported.
