@@ -1,6 +1,6 @@
 # bde-rescue
 
-> **Independent tool.** bde-rescue is not made by, affiliated with or endorsed by Microsoft. BitLocker is a trademark of Microsoft Corporation.
+> **Independent tool.** - bde-rescue is not made by, affiliated with or endorsed by Microsoft. BitLocker is a trademark of Microsoft Corporation.
 
 Recover the data from a **BitLocker volume whose encryption was interrupted**. That includes Windows 11 **Encrypt-On-Write (EOW / "used space only")** volumes, which `dislocker` rejects with `EOW volume GUID not supported` and `cryptsetup` refuses to activate.
 
@@ -129,5 +129,11 @@ Copyright (C) 2026 DNA64
 bde-rescue is free software, released under the **GNU General Public License v3.0 or later** (see `LICENSE`). You can use, study, share and modify it. If you distribute it or a modified version, you must keep the copyright and license notices, state your changes, and release your source code under the same license.
 
 ## Disclaimer
+bde-rescue is provided free of charge and "as is", without any warranty of any kind (see sections 15 and 16 of the license). Always work on a clone. Use it only on drives you own or are authorised to recover.
 
-Provided as is, with no warranty (see sections 15 and 16 of the license). Always work on a clone. Use it only on drives you own or are authorised to recover.
+Data recovery is inherently risky. bde-rescue only reads from the source drive, but mistakes in how it is used, such as choosing the wrong drive, writing the output over important data, or skipping a backup, can still lead to permanent data loss. Always work on a clone of the affected drive and keep the original untouched.
+
+In no event shall DNA64, any contributor, or anyone else involved in creating or distributing bde-rescue be liable or responsible for any loss of data, damage to hardware or software, lost time or income, or any other harm arising from the use, misuse or inability to use this tool, even if advised of the possibility of such loss. You use it entirely at your own risk.
+
+If you cannot accept these terms, do not use bde-rescue.
+
